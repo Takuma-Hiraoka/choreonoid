@@ -389,38 +389,38 @@ bool URDFBodyLoader::Impl::loadLink(LinkPtr link, const xml_node& linkNode)
     }
 
     // 'visual' (optional, multiple definitions are allowed)
-    visualDescriptions.clear();
-    if (linkNode.child(VISUAL).empty()) {
-        os() << "Debug: link \"" << name << "\" has no visual data." << endl;
-    } else {
-        const auto visualNodes = linkNode.children(VISUAL);
-        for (xml_node& visualNode : visualNodes) {
-            visualDescriptions.emplace_back();
-            auto& description = visualDescriptions.back();
-            if (!readShapeDescription(visualNode, description)) {
-                os() << " in a visual tag in link \"" << name << "\"." << endl;
-                return false;
-            }
-            // 'material' tag (optional)
-            const xml_node& materialNode = visualNode.child(MATERIAL);
-            if (!materialNode.empty()) {
-                description.material = readMaterialTag(materialNode);
-            }
-        }
-        for (auto& description : visualDescriptions) {
-            auto shape = createShape(description);
-            if (!shape) {
-                os() << " in a visual tag in link \"" << name << "\"." << endl;
-                return false;
-            } else {
-                link->addVisualShapeNode(shape);
-                if (description.material) {
-                    setMaterialToAllShapeNodes(shape, description.material);
-                    description.material.reset(); // For comparison with collision descriptions
-                }
-            }
-        }
-    }
+    // visualDescriptions.clear();
+    // if (linkNode.child(VISUAL).empty()) {
+    //     os() << "Debug: link \"" << name << "\" has no visual data." << endl;
+    // } else {
+    //     const auto visualNodes = linkNode.children(VISUAL);
+    //     for (xml_node& visualNode : visualNodes) {
+    //         visualDescriptions.emplace_back();
+    //         auto& description = visualDescriptions.back();
+    //         if (!readShapeDescription(visualNode, description)) {
+    //             os() << " in a visual tag in link \"" << name << "\"." << endl;
+    //             return false;
+    //         }
+    //         // 'material' tag (optional)
+    //         const xml_node& materialNode = visualNode.child(MATERIAL);
+    //         if (!materialNode.empty()) {
+    //             description.material = readMaterialTag(materialNode);
+    //         }
+    //     }
+    //     for (auto& description : visualDescriptions) {
+    //         auto shape = createShape(description);
+    //         if (!shape) {
+    //             os() << " in a visual tag in link \"" << name << "\"." << endl;
+    //             return false;
+    //         } else {
+    //             link->addVisualShapeNode(shape);
+    //             if (description.material) {
+    //                 setMaterialToAllShapeNodes(shape, description.material);
+    //                 description.material.reset(); // For comparison with collision descriptions
+    //             }
+    //         }
+    //     }
+    // }
                 
     // 'collision' (optional, multiple definitions are allowed)
     collisionDescriptions.clear();
@@ -456,6 +456,7 @@ bool URDFBodyLoader::Impl::loadLink(LinkPtr link, const xml_node& linkNode)
                     return false;
                 } else {
                     link->addCollisionShapeNode(shape);
+                    link->addVisualShapeNode(shape);
                 }
             }
         }
@@ -950,37 +951,37 @@ bool URDFBodyLoader::Impl::loadJoint(
             child->setJointRange(lower, upper);
         }
         // 'velocity' and 'effort' attributes (required)
-        if (jointType == REVOLUTE || jointType == PRISMATIC
-            || jointType == CONTINUOUS) {
-            const xml_attribute& velocityAttribute = limitNode.attribute(
-                VELOCITY);
-            if (velocityAttribute.empty()) {
-                os() << "Error: velocity limit of joint \"" << jointName
-                     << "\" is not defined." << endl;
-                return false;
-            }
-            const double velocityLimit = velocityAttribute.as_double();
-            if (velocityLimit < 0.0) {
-                os() << "Error: velocity limit of joint \"" << jointName
-                     << "\" has to be positive." << endl;
-                return false;
-            }
-            child->setJointVelocityRange(-velocityLimit, velocityLimit);
+        // if (jointType == REVOLUTE || jointType == PRISMATIC
+        //     || jointType == CONTINUOUS) {
+        //     const xml_attribute& velocityAttribute = limitNode.attribute(
+        //         VELOCITY);
+        //     if (velocityAttribute.empty()) {
+        //         os() << "Error: velocity limit of joint \"" << jointName
+        //              << "\" is not defined." << endl;
+        //         return false;
+        //     }
+        //     const double velocityLimit = velocityAttribute.as_double();
+        //     if (velocityLimit < 0.0) {
+        //         os() << "Error: velocity limit of joint \"" << jointName
+        //              << "\" has to be positive." << endl;
+        //         return false;
+        //     }
+        //     child->setJointVelocityRange(-velocityLimit, velocityLimit);
 
-            const xml_attribute& effortAttribute = limitNode.attribute(EFFORT);
-            if (effortAttribute.empty()) {
-                os() << "Error: effort limit of joint \"" << jointName
-                     << "\" is not defined." << endl;
-                return false;
-            }
-            const double effortLimit = effortAttribute.as_double();
-            if (effortLimit < 0.0) {
-                os() << "Error: effort limit of joint \"" << jointName
-                     << "\" has to be positive." << endl;
-                return false;
-            }
-            child->setJointEffortRange(-effortLimit, effortLimit);
-        }
+        //     const xml_attribute& effortAttribute = limitNode.attribute(EFFORT);
+        //     if (effortAttribute.empty()) {
+        //         os() << "Error: effort limit of joint \"" << jointName
+        //              << "\" is not defined." << endl;
+        //         return false;
+        //     }
+        //     const double effortLimit = effortAttribute.as_double();
+        //     if (effortLimit < 0.0) {
+        //         os() << "Error: effort limit of joint \"" << jointName
+        //              << "\" has to be positive." << endl;
+        //         return false;
+        //     }
+        //     child->setJointEffortRange(-effortLimit, effortLimit);
+        // }
     }
 
     // 'dynamics' tag (not supported in choreonoid)
