@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <vector>
 #include <mutex>
+#include <string>
 
 using namespace std;
 using namespace cnoid;
